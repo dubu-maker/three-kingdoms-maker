@@ -1,0 +1,58 @@
+[
+  {
+    "id": "cmd_train_martial",
+    "label": "무예 수련",
+    "desc": "몸을 단련해 무력을 기른다.",
+    "statEffects": { "무력": 5, "체력": -12, "스트레스": 3 },
+    "moneyEffect": 0
+  },
+  {
+    "id": "cmd_study_strategy",
+    "label": "병법 공부",
+    "desc": "병서를 읽어 지략을 기른다.",
+    "statEffects": { "지략": 5, "체력": -8, "스트레스": 3 },
+    "moneyEffect": 0
+  },
+  {
+    "id": "cmd_study_classics",
+    "label": "유학",
+    "desc": "학문을 닦아 지략과 인망을 함께 기른다.",
+    "statEffects": { "지략": 3, "인망": 2, "체력": -8, "스트레스": 4 },
+    "moneyEffect": -5
+  },
+  {
+    "id": "cmd_farm",
+    "label": "농사일",
+    "desc": "밭일로 돈을 벌지만 체력을 소모한다.",
+    "statEffects": { "체력": -14, "스트레스": 2 },
+    "moneyEffect": 8
+  },
+  {
+    "id": "cmd_escort",
+    "label": "호위 일",
+    "desc": "상단 호위로 돈과 실전 무력을 얻는다.",
+    "statEffects": { "무력": 2, "체력": -12, "스트레스": 4 },
+    "moneyEffect": 12
+  },
+  {
+    "id": "cmd_rest",
+    "label": "휴식",
+    "desc": "체력을 회복하고 스트레스를 크게 던다.",
+    "statEffects": { "체력": 22, "스트레스": -12 },
+    "moneyEffect": 0
+  },
+  {
+    "id": "cmd_travel",
+    "label": "유람",
+    "desc": "세상을 돌며 인망을 쌓고 스트레스를 던다.",
+    "statEffects": { "인망": 5, "스트레스": -8, "체력": -6 },
+    "moneyEffect": -8
+  },
+  {
+    "id": "cmd_campaign",
+    "label": "종군",
+    "desc": "전장에 나가 통솔을 기른다. 위험하다.",
+    "statEffects": { "통솔": 6, "무력": 2, "체력": -22, "스트레스": 10 },
+    "moneyEffect": 6
+  }
+]

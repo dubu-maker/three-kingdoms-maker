@@ -1,0 +1,154 @@
+:root {
+  --bg: #0f0d0a;
+  --bg-panel: #1a1611;
+  --ink: #ece3d4;
+  --ink-dim: #a99a80;
+  --line: #3a3227;
+  --jade: #4fae86;
+  --crimson: #c1443b;
+  --gold: #d8ac5a;
+  --shadow: 0 10px 40px -18px #000;
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+}
+
+body {
+  background: radial-gradient(120% 90% at 50% -10%, #241d14 0%, var(--bg) 55%), var(--bg);
+  color: var(--ink);
+  font-family: "Pretendard", system-ui, -apple-system, "Segoe UI", sans-serif;
+  -webkit-font-smoothing: antialiased;
+  overscroll-behavior: none;
+}
+
+/* mobile-first: the whole app lives in a portrait column, capped for desktop */
+#app {
+  min-height: 100dvh;
+  max-width: 480px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
+  border-inline: 1px solid var(--line);
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0.15), transparent 30%);
+}
+
+.screen {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  padding: 28px 22px 32px;
+  gap: 20px;
+  animation: fade-in 0.25s ease;
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+/* --- title screen --- */
+.title-screen {
+  justify-content: center;
+  text-align: center;
+}
+
+.title-mark {
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 11px;
+  letter-spacing: 0.34em;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+
+.title-main {
+  margin: 6px 0 2px;
+  font-size: 44px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  line-height: 1.1;
+  text-shadow: var(--shadow);
+}
+
+.title-en {
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 12px;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: var(--ink-dim);
+}
+
+.title-tagline {
+  margin: 14px auto 0;
+  max-width: 22em;
+  color: var(--ink-dim);
+  line-height: 1.7;
+  font-size: 14px;
+}
+
+.title-actions {
+  margin-top: 34px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* --- buttons --- */
+.btn {
+  appearance: none;
+  cursor: pointer;
+  width: 100%;
+  padding: 15px 18px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--bg-panel);
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  transition: border-color 0.15s ease, transform 0.05s ease, background 0.15s ease;
+}
+
+.btn:hover:not(:disabled) {
+  border-color: var(--jade);
+}
+
+.btn:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.btn-primary {
+  background: var(--jade);
+  border-color: var(--jade);
+  color: #06120d;
+}
+
+.btn-primary:hover:not(:disabled) {
+  filter: brightness(1.06);
+}
+
+.title-footer {
+  margin-top: auto;
+  padding-top: 26px;
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 11px;
+  color: var(--line);
+  letter-spacing: 0.1em;
+}
