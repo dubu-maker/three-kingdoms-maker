@@ -1,0 +1,50 @@
+:root {
+  color: #d3c6b7;
+  background: #17120e;
+  font-family: Inter, Pretendard, 'Noto Sans KR', system-ui, sans-serif;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  --font-serif: 'Iowan Old Style', 'Noto Serif KR', 'Malgun Gothic', serif;
+  --text-strong: #f1e7d8;
+  --text: #b4a99d;
+  --text-muted: #766d65;
+  --gold: #b88a52;
+  --gold-soft: #d8b583;
+  --line: rgb(211 184 149 / 13%);
+  --line-strong: rgb(211 184 149 / 28%);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  min-width: 320px;
+  background: #17120e;
+}
+
+body {
+  min-width: 320px;
+  min-height: 100vh;
+  margin: 0;
+  background:
+    linear-gradient(rgb(255 255 255 / 1%) 1px, transparent 1px), #17120e;
+  background-size: 100% 8px;
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+}
+
+button {
+  -webkit-tap-highlight-color: transparent;
+}
+
+::selection {
+  background: var(--gold);
+  color: #17120e;
+}
