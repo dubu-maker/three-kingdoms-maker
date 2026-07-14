@@ -13,8 +13,9 @@
   (같은 seed면 세이브가 동일하게 재현돼야 버그를 잡을 수 있다).
 - 모든 세이브에 `schemaVersion`을 넣는다. 구조가 바뀌면 `save.ts`의 migrate에서 변환.
 - UI 텍스트는 전부 한국어
-- 모바일 세로형 우선 (max-width 480px), 나중에 Capacitor로 Android 앱화 예정
-- localStorage 접근은 `src/game/save.ts`를 통해서만 (Capacitor Preferences 전환 대비 추상화)
+- **PC 웹 가로형 우선.** 넓은 화면(중앙 정렬 max-width ~1240px)에 정보를 밀도 높게
+  담는 대시보드 레이아웃. 모바일/안드로이드/Capacitor는 고려하지 않는다.
+- localStorage 접근은 `src/game/save.ts`를 통해서만 (저장 백엔드 교체 대비 추상화)
 - 커밋 메시지는 한국어로 간결하게
 
 ## 워크플로우
@@ -29,8 +30,8 @@
 
 ## 개발 환경 (중요)
 - 이 프로젝트는 **Windows 네이티브**에서 개발한다 (WSL2 미사용).
-  나중에 Android Studio / adb / Capacitor를 붙일 때 WSL↔Windows 경계 문제를 피하기 위함.
 - 로컬 경로: `C:\dev\three-kingdoms-maker`
+- 배포 대상은 PC 웹 브라우저 (정적 사이트). 서버/모바일 앱 없음.
 - Node.js는 `C:\Program Files\nodejs`에 설치됨. **새 PowerShell 세션에서 `node`를 못 찾으면**
   머신 PATH를 갱신해야 함: `$env:Path = [System.Environment]::GetEnvironmentVariable("Path","Machine")+";"+[System.Environment]::GetEnvironmentVariable("Path","User")`
 - 실행: `npm run dev` (Vite), `npm run typecheck` (tsc --noEmit), `npm run build`
@@ -51,8 +52,9 @@ src/
 │  ├─ commands.json   커맨드 8종
 │  ├─ events.json     이벤트 (현재 테스트 3개)
 │  └─ endings.json    엔딩 6종
-├─ ui/                DOM 렌더 / 화면 전환
+├─ ui/                DOM 렌더 / 화면 (엔진을 import, 역방향 금지)
 │  ├─ render.ts       DOM 헬퍼 (h, mount)
-│  └─ screens.ts      화면 라우터 (title/new-game/load/settings)
-└─ styles/main.css    모바일 세로형 테마
+│  ├─ screens.ts      화면 라우터 (title/new-game/load/settings + 게임 진입)
+│  └─ game.ts         인게임 대시보드 (HUD/스탯/커맨드/로그) + 턴 루프 + 이벤트·엔딩 오버레이
+└─ styles/main.css    PC 웹 가로형 대시보드 테마
 ```

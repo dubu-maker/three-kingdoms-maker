@@ -7,8 +7,8 @@
 ## 기술 스택
 - **Vite + Vanilla TypeScript** (프레임워크 없음)
 - 게임 콘텐츠(커맨드/이벤트/엔딩)는 `src/data/*.json`으로 분리 (데이터 주도)
-- 세이브: `localStorage` (`src/game/save.ts`로 추상화 → 이후 Capacitor Preferences 전환)
-- 모바일 세로형 우선 → 이후 Capacitor로 Android 앱화
+- 세이브: `localStorage` (`src/game/save.ts`로 추상화)
+- **PC 웹 가로형 대시보드** — 넓은 화면에 정보를 밀도 높게. 모바일/앱 미고려
 
 ## 개발
 ```bash
@@ -21,7 +21,7 @@ npm run build      # 프로덕션 빌드
 ## 구조
 - `src/game/` — 게임 엔진 (DOM-free, 순수 함수). state / stats / random / schedule / events / endings / save
 - `src/data/` — 콘텐츠 JSON (커맨드 8 / 이벤트 / 엔딩 6)
-- `src/ui/` — DOM 렌더 + 화면 전환
+- `src/ui/` — DOM 렌더 + 화면 전환 + 인게임 대시보드
 - `CLAUDE.md` — 프로젝트 규칙 / `HANDOFF.md` — 세션 인수인계
 
-현재 **v0.0.0 (세션 1 스캐폴딩)**. 진행 상황은 `HANDOFF.md` 참고.
+현재 **v0.1.0 (세션 2 — 플레이 가능한 코어)**. 진행 상황은 `HANDOFF.md` 참고.

@@ -4,40 +4,46 @@
 
 ---
 
-## 현재 버전: v0.0.0 (세션 1 완료)
+## 현재 버전: v0.1.0 (세션 2 완료 — 플레이 가능한 코어 루프)
+
+## 방향 전환 (중요)
+- **타깃을 PC 웹 가로형으로 확정.** 모바일 세로형 / Capacitor / Android는 폐기.
+- 넓은 화면(중앙 정렬 max-width ~1240px)에 정보를 밀도 높게 담는 대시보드 UI.
+- CLAUDE.md / README.md 갱신 완료.
 
 ## 세션 1 — 스캐폴딩 (완료)
-- [x] Vite + Vanilla TypeScript 초기화 (Vite 8 / TS 6 / Node 24, Windows 네이티브 `C:\dev`)
-- [x] tsconfig에 `resolveJsonModule` + `strict` 추가
-- [x] 폴더 구조 생성 (game / data / ui / styles)
-- [x] 타입 + 엔진 스캐폴드:
-  - state.ts (GameState, schemaVersion, 120턴/15→25세, turnToDate, createInitialState)
-  - stats.ts (스탯 6종, clamp, applyStatDeltas, successChance)
-  - random.ts (시드 기반 RNG — xmur3+mulberry32)
-  - schedule.ts (커맨드 8종 해석, runCommand로 1턴 진행)
-  - events.ts (트리거/조건 매칭, DC 판정 resolveChoice)
-  - endings.ts (우선순위 기반 판정, collapse/finish)
-  - save.ts (localStorage 추상화, auto+수동3 슬롯, export/import, migrate 훅)
-- [x] 데이터: commands.json(8), events.json(테스트 3), endings.json(6)
-- [x] UI: render.ts(h/mount), screens.ts(title/new-game/load/settings 라우터)
-- [x] 타이틀 화면 "삼국지 메이커 / Maker of Three Kingdoms" 렌더 + 새 게임/이어하기/설정 버튼
-- [x] CLAUDE.md 생성, HANDOFF.md 초기화
+- Vite + Vanilla TS (Vite 8 / TS 6 / Node 24, Windows 네이티브 `C:\dev`)
+- 게임 엔진 스캐폴드(state/stats/random/schedule/events/endings/save) + 데이터 JSON + UI 라우터 + 타이틀 화면
 
-## 세션 2 할 일 — 게임 코어 (턴 루프가 도는 것까지)
-- [ ] **새 게임 화면**: 이름/출신 입력 → seed 발급 → createInitialState → 게임 화면 진입
-- [ ] **게임 화면 (스케줄)**: 현재 날짜/나이/스탯 6종/금전 표시 + 월 커맨드 8종 버튼
-- [ ] runCommand로 턴 진행 → 상태 갱신 → 자동 저장(save.ts autoSave)
-- [ ] 체력 0 → collapse 엔딩 처리 훅 (판정은 endings.ts, 화면은 세션 4)
-- [ ] ui/render.ts에 스탯 바/커맨드 목록 컴포넌트 추가
-- [ ] (권장) game 엔진 단위 테스트 붙일지 검토 — 붙인다면 Vitest 추가
+## 세션 2 — 코어 루프 (완료)
+- [x] CSS 전면 재작성: **PC 가로 대시보드 테마** (HUD / 3열 board / 커맨드 그리드 / 이벤트·엔딩 오버레이)
+- [x] **새 게임 화면**: 이름 입력 + 출신 선택(5종) → `crypto.randomUUID()` seed/gameId → `createInitialState` → 게임 진입
+- [x] **인게임 대시보드** (`src/ui/game.ts`):
+  - HUD: 이름·출신 / 날짜(N년 M월) / 나이·턴(n/120) / 금전 + 진행 바
+  - 능력치 패널: 스탯 6종 색상 바 + 수치 + 툴팁(desc)
+  - 행동 패널: 커맨드 8종 버튼(효과 프리뷰 색상 표시) → `runCommand`로 1턴 진행
+  - 활동 기록 패널: 커맨드/이벤트 결과 로그
+- [x] **이벤트 연결**: `findTriggeredEvent` → 오버레이 모달(선택지 + DC 성공확률 표시) → `resolveChoice`(시드 RNG) → 결과 모달 → 로그
+- [x] **엔딩 연결**: 체력 0 → collapse / 120턴 → finish → `resolveEnding` → 엔딩 오버레이 → 타이틀
+- [x] **자동 저장**: 매 턴/이벤트 후 `autoSave`, 이어하기(load) / 세이브 삭제(settings) 동작
+- [x] 브라우저 검증: 새 게임→대시보드→턴진행→이벤트(저잣거리 소문)→선택지→결과→로그, 콘솔 에러 0
+- [x] typecheck(strict) 통과
 
-## 이후 세션 계획
-- 세션 3: events 엔진을 턴 루프에 연결 + 이벤트 10개 + 선택지 모달 UI
-- 세션 4: endings 화면 + 이벤트 10개 추가 + 세이브/로드 UI 완성
-- 세션 5: 밸런싱 패스 + 스탯 곡선 튜닝 + 폴리시
-- 0.3 이후: Capacitor로 Android 앱화 (save.ts의 localStorage → @capacitor/preferences)
+## 세션 3 할 일 — 콘텐츠 & 밸런싱
+- [ ] **이벤트 확충**: 현재 테스트 3개(`[테스트]` 표기) → 실제 이벤트 15~20개로 교체.
+      시기 트리거(특정 년월) + 조건 트리거(스탯 임계값) 섞기. DC 판정 선택지 다양화.
+- [ ] **엔딩 조건 튜닝**: endings.json 임계값을 실제 스탯 곡선에 맞게 (지금은 임시값).
+- [ ] **커맨드 밸런싱**: 8종 수치 조정. 체력/스트레스 관리가 실제로 긴장감 있게.
+- [ ] (선택) 출신별 시작 능력치 보정 (지금은 flavor만).
+- [ ] (선택) 스탯 판정 결과에 stat feedback, 이벤트 히스토리 화면(회상).
+
+## 이후
+- 세션 4: JSON 내보내기/불러오기 UI, 세이브 슬롯 UI 정리, 폴리시.
+- 세션 5: 콘텐츠 대량 추가 + 전체 밸런싱 패스.
+- (배포) 정적 사이트이므로 `npm run build` → dist를 GitHub Pages 등에 올리면 됨.
 
 ## 메모
-- 커맨드/이벤트/엔딩 수치는 **임시 플레이스홀더** — 밸런싱은 세션 5.
-- events.json의 이벤트들은 `[테스트]` 표기. 실제 콘텐츠로 교체 예정.
-- 아직 없음(의도적): 서버/로그인/전투 애니메이션/온라인 — 재미 검증 후에만.
+- 커맨드/이벤트/엔딩 수치는 **임시 플레이스홀더** — 밸런싱 미완.
+- 엔진(`src/game/`)은 DOM-free 유지. UI(`src/ui/`)만 DOM 접근. `game.ts`↔`screens.ts`는
+  런타임 순환 import이지만 함수 호출 시점 참조라 정상.
+- 아직 없음(의도적): 서버/로그인/전투 애니메이션/온라인/모바일.
