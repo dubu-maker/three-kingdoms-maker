@@ -48,6 +48,63 @@ export const gameSaveSchema = z.object({
   cardRedrawCount: z.number().int().min(0).max(1),
   keptLifeCard: lifeCardSchema.nullable(),
   recentLifeCardIds: z.array(z.string()),
+  changanCampaign: z.object({
+    phase: z.enum([
+      'terror',
+      'brief_spring',
+      'dogs_war',
+      'escape',
+      'dong_zhuo_rule',
+      'reconstruction',
+      'ended',
+    ]),
+    role: z.enum(['court_attendant', 'liang_soldier', 'market_merchant']),
+    factionRelations: z.object({
+      court: z.number().int().min(-100).max(100),
+      liang: z.number().int().min(-100).max(100),
+      coalition: z.number().int().min(-100).max(100),
+      people: z.number().int().min(-100).max(100),
+    }),
+    influence: z.number().int().nonnegative(),
+    food: z.number().int().nonnegative(),
+    escortMerit: z.number().int().nonnegative(),
+    resolvedMilestoneIds: z.array(z.string()),
+    resolvedRippleIds: z.array(z.string()),
+    encounteredNpcIds: z.array(z.string()),
+    pendingInterrupt: z
+      .object({ sceneId: z.string(), commandId: z.string() })
+      .nullable(),
+    flags: z.array(z.string()),
+    lastResult: z
+      .object({
+        kind: z.enum(['command', 'milestone']),
+        title: z.string(),
+        narrative: z.string(),
+        changes: z.array(z.string()),
+      })
+      .nullable(),
+    endingId: z
+      .enum([
+        'hold_the_emperor',
+        'cao_cao_retainer',
+        'lord_of_changan',
+        'dong_zhuos_hound',
+        'reconstruction_chancellor',
+        'retired_commoner',
+        'died_in_chaos',
+        'executed',
+        'emperor_broker',
+      ])
+      .nullable(),
+    commandHistory: z.array(
+      z.object({
+        year: z.number().int(),
+        month: z.number().int().min(1).max(12),
+        commandId: z.string(),
+        title: z.string(),
+      }),
+    ),
+  }),
   historySceneIndex: z.number().int().min(0).max(5),
   worldOrder: z.enum([
     'UNDECIDED',
@@ -210,6 +267,27 @@ export const initialGameSave = gameSaveSchema.parse({
   cardRedrawCount: 0,
   keptLifeCard: null,
   recentLifeCardIds: [],
+  changanCampaign: {
+    phase: 'terror',
+    role: 'market_merchant',
+    factionRelations: {
+      court: 0,
+      liang: 0,
+      coalition: 0,
+      people: 0,
+    },
+    influence: 0,
+    food: 20,
+    escortMerit: 0,
+    resolvedMilestoneIds: [],
+    resolvedRippleIds: [],
+    encounteredNpcIds: [],
+    pendingInterrupt: null,
+    flags: [],
+    lastResult: null,
+    endingId: null,
+    commandHistory: [],
+  },
   historySceneIndex: 0,
   worldOrder: 'UNDECIDED',
   yellowTurbanState: {

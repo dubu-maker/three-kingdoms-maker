@@ -18,6 +18,16 @@ const generatedCharacter = generateCharacter(
   184_001,
 )
 
+const changanCharacter = generateCharacter(
+  {
+    name: '장솔',
+    gender: 'female',
+    scenarioId: 'changan_emperor',
+    cityId: 'changan',
+  },
+  190_004,
+)
+
 describe('game store', () => {
   beforeEach(() => {
     useGameStore.getState().reset()
@@ -280,6 +290,45 @@ describe('game store', () => {
 
     useGameStore.getState().advanceMonth()
     expect(useGameStore.getState().talentDiscovered).toBe(true)
+  })
+
+  it('pauses a repeated Changan command for a scene choice before settlement', () => {
+    useGameStore.getState().startNewGame(changanCharacter)
+    const campaign = useGameStore.getState().changanCampaign
+    useGameStore.setState({
+      changanCampaign: {
+        ...campaign,
+        commandHistory: [
+          {
+            year: 190,
+            month: 1,
+            commandId: 'martial_training',
+            title: '군영에서 무예를 닦는다',
+          },
+        ],
+      },
+    })
+
+    useGameStore.getState().chooseChanganCommand('martial_training')
+
+    expect(useGameStore.getState().changanCampaign).toMatchObject({
+      pendingInterrupt: {
+        sceneId: 'training_challenge',
+        commandId: 'martial_training',
+      },
+      lastResult: null,
+    })
+
+    useGameStore.getState().chooseChanganInterrupt('observe')
+
+    expect(useGameStore.getState().changanCampaign).toMatchObject({
+      pendingInterrupt: null,
+      lastResult: { title: '한 번의 빈틈' },
+      encounteredNpcIds: ['ma_heung'],
+    })
+    expect(useGameStore.getState().changanCampaign.commandHistory).toHaveLength(
+      2,
+    )
   })
 })
 

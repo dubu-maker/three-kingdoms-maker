@@ -121,6 +121,7 @@ export const monthlyLocations: LocationDefinition[] = [
     id: 'market',
     symbol: '市',
     names: {
+      changan: '장안 서시',
       luoyang: '낙양 서시',
       julu: '거록 장터',
       yingchuan: '영천 장시',
@@ -141,6 +142,7 @@ export const monthlyLocations: LocationDefinition[] = [
     id: 'academy',
     symbol: '學',
     names: {
+      changan: '미앙궁 밖 서책방',
       luoyang: '서책방 거리',
       julu: '향촌 서당',
       yingchuan: '영천 서원',
@@ -161,6 +163,7 @@ export const monthlyLocations: LocationDefinition[] = [
     id: 'training_ground',
     symbol: '武',
     names: {
+      changan: '서량군 연무장',
       luoyang: '북문 연무장',
       julu: '향병 훈련장',
       yingchuan: '토벌군 주둔지',
@@ -184,6 +187,7 @@ export const monthlyLocations: LocationDefinition[] = [
     id: 'government_office',
     symbol: '官',
     names: {
+      changan: '경조윤 관청',
       luoyang: '낙양현 관청',
       julu: '거록현 관아',
       yingchuan: '영천군 관청',
@@ -208,6 +212,7 @@ export const monthlyLocations: LocationDefinition[] = [
     id: 'inn',
     symbol: '酒',
     names: {
+      changan: '서시의 주루',
       luoyang: '금시루 객잔',
       julu: '들꽃 주막',
       yingchuan: '선비 객사',
@@ -231,6 +236,7 @@ export const monthlyLocations: LocationDefinition[] = [
     id: 'common_quarter',
     symbol: '民',
     names: {
+      changan: '장안 피난민 거리',
       luoyang: '성남 서민가',
       julu: '태평도 마을',
       yingchuan: '피난민 거리',
@@ -255,6 +261,7 @@ export const monthlyLocations: LocationDefinition[] = [
     id: 'shrine',
     symbol: '道',
     names: {
+      changan: '폐허가 된 한실 사당',
       luoyang: '이름 없는 도관',
       julu: '태평도 집회소',
       yingchuan: '마을 사당',
@@ -275,6 +282,7 @@ export const monthlyLocations: LocationDefinition[] = [
     id: 'outskirts',
     symbol: '野',
     names: {
+      changan: '장안 동문 밖',
       luoyang: '동문 밖 농촌',
       julu: '기주 평야',
       yingchuan: '전장으로 가는 길',
@@ -1422,6 +1430,7 @@ function clamp(value: number, min: number, max: number) {
 
 function cityNames(suffix: string): Record<CityId, string> {
   return {
+    changan: `장안의 ${suffix}`,
     luoyang: `낙양의 ${suffix}`,
     julu: `거록의 ${suffix}`,
     yingchuan: `영천의 ${suffix}`,

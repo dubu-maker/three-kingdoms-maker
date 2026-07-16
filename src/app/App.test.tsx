@@ -30,6 +30,7 @@ describe('App', () => {
 
     await user.type(screen.getByLabelText('이름'), '윤하')
     await user.click(screen.getByRole('button', { name: /여성/ }))
+    await user.click(screen.getByRole('button', { name: /누런 하늘의 전야/ }))
     await user.click(screen.getByRole('button', { name: /낙양/ }))
     await user.click(screen.getByRole('button', { name: '삶의 배경을 정한다' }))
 
@@ -116,6 +117,45 @@ describe('App', () => {
       screen.getByRole('heading', { name: '낙양 궁궐의 피바람' }),
     ).toBeInTheDocument()
     expect(screen.getByText('두 번째 역사 장 준비 중')).toBeDisabled()
+  })
+
+  it('starts the long Changan campaign and advances by monthly commands', async () => {
+    const user = userEvent.setup()
+    render(<App />)
+
+    await user.click(screen.getByRole('button', { name: '새 게임' }))
+    await user.type(screen.getByLabelText('이름'), '해솔')
+    await user.click(screen.getByRole('button', { name: /여성/ }))
+    await user.click(
+      screen.getByRole('button', { name: /^사례 · 임시 황도장안/ }),
+    )
+    await user.click(screen.getByRole('button', { name: '삶의 배경을 정한다' }))
+    await user.click(
+      screen.getByRole('button', { name: /이 인물로 역사에 들어간다/ }),
+    )
+
+    expect(screen.getByLabelText('190년 1월')).toBeInTheDocument()
+    expect(
+      screen.getByRole('heading', { name: '이번 달, 무엇을 쌓을까?' }),
+    ).toBeInTheDocument()
+    expect(
+      screen.getByText('공포의 치세', {
+        selector: '.changan-phase-label strong',
+      }),
+    ).toBeInTheDocument()
+
+    await user.click(
+      screen.getByRole('button', { name: '저잣거리에서 돈을 번다 실행' }),
+    )
+    expect(
+      screen.getByRole('heading', { name: '저잣거리에서 돈을 번다' }),
+    ).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: '다음 달로 넘어간다' }))
+
+    expect(screen.getByLabelText('190년 2월')).toBeInTheDocument()
+    expect(
+      screen.getByText('1', { selector: '.command-board__month-count strong' }),
+    ).toBeInTheDocument()
   })
 })
 

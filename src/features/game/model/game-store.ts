@@ -1,5 +1,20 @@
 import { create } from 'zustand'
 import type { GeneratedCharacter } from '@/features/character-creation/model/character-generation'
+import {
+  advanceChanganPhase,
+  createInitialChanganCampaign,
+  getChanganMonthlyUpkeep,
+  resolveChanganCommand,
+  resolveChanganMilestone,
+  type ChanganCampaignState,
+  type ChanganFactionKey,
+  type ChanganResolution,
+} from '@/features/changan-campaign/model/changan-campaign'
+import {
+  getChanganInterruptScene,
+  resolveChanganInterrupt,
+  resolveChanganRippleScene,
+} from '@/features/changan-campaign/model/changan-scenes'
 import type {
   HistoricalChoice,
   HistoricalScene,
@@ -27,6 +42,12 @@ type GameStore = GameSave & {
   ) => void
   keepLifeCard: (card: LifeCard) => void
   redrawLifeCards: () => void
+  chooseChanganCommand: (commandId: string) => void
+  chooseChanganInterrupt: (choiceId: string) => void
+  chooseChanganRipple: (sceneId: string, choiceId: string) => void
+  chooseChanganMilestone: (milestoneId: string, choiceId: string) => void
+  dismissChanganResult: () => void
+  advanceChanganTurn: () => void
   chooseHistoricalPath: (
     scene: Pick<HistoricalScene, 'id' | 'dateLabel' | 'title'>,
     choice: HistoricalChoice,
@@ -74,6 +95,174 @@ export const useGameStore = create<GameStore>((set) => ({
           ? 1
           : state.cardRedrawCount,
     })),
+  chooseChanganCommand: (commandId) =>
+    set((state) => {
+      const context = {
+        year: state.year,
+        month: state.month,
+        stats: state.stats,
+        campaign: state.changanCampaign as ChanganCampaignState,
+      }
+      const interrupt = getChanganInterruptScene(context, commandId)
+      if (interrupt) {
+        return {
+          changanCampaign: {
+            ...state.changanCampaign,
+            pendingInterrupt: { sceneId: interrupt.id, commandId },
+          },
+        }
+      }
+      const resolution = resolveChanganCommand(context, commandId)
+      const changes = applyChanganResolution(state, resolution)
+      return {
+        ...changes,
+        changanCampaign: {
+          ...changes.changanCampaign,
+          commandHistory: [
+            ...state.changanCampaign.commandHistory,
+            {
+              year: state.year,
+              month: state.month,
+              commandId,
+              title: resolution.title,
+            },
+          ],
+        },
+      }
+    }),
+  chooseChanganInterrupt: (choiceId) =>
+    set((state) => {
+      const pending = state.changanCampaign.pendingInterrupt
+      if (!pending) return state
+      const resolution = resolveChanganInterrupt(
+        {
+          year: state.year,
+          month: state.month,
+          stats: state.stats,
+          campaign: state.changanCampaign as ChanganCampaignState,
+        },
+        pending.commandId,
+        pending.sceneId,
+        choiceId,
+      )
+      const changes = applyChanganResolution(state, resolution)
+      return {
+        ...changes,
+        changanCampaign: {
+          ...changes.changanCampaign,
+          pendingInterrupt: null,
+          commandHistory: [
+            ...state.changanCampaign.commandHistory,
+            {
+              year: state.year,
+              month: state.month,
+              commandId: pending.commandId,
+              title: resolution.title,
+            },
+          ],
+        },
+      }
+    }),
+  chooseChanganRipple: (sceneId, choiceId) =>
+    set((state) => {
+      const resolution = resolveChanganRippleScene(
+        {
+          year: state.year,
+          month: state.month,
+          stats: state.stats,
+          campaign: state.changanCampaign as ChanganCampaignState,
+        },
+        sceneId,
+        choiceId,
+      )
+      const changes = applyChanganResolution(state, resolution)
+      return {
+        ...changes,
+        changanCampaign: {
+          ...changes.changanCampaign,
+          resolvedRippleIds: unique([
+            ...(state.changanCampaign.resolvedRippleIds ?? []),
+            sceneId,
+          ]),
+        },
+      }
+    }),
+  chooseChanganMilestone: (milestoneId, choiceId) =>
+    set((state) => {
+      const resolution = resolveChanganMilestone(
+        {
+          year: state.year,
+          month: state.month,
+          stats: state.stats,
+          campaign: state.changanCampaign as ChanganCampaignState,
+        },
+        milestoneId,
+        choiceId,
+      )
+      const changes = applyChanganResolution(state, resolution)
+      return {
+        ...changes,
+        changanCampaign: {
+          ...changes.changanCampaign,
+          resolvedMilestoneIds: unique([
+            ...state.changanCampaign.resolvedMilestoneIds,
+            milestoneId,
+          ]),
+        },
+      }
+    }),
+  dismissChanganResult: () =>
+    set((state) => ({
+      changanCampaign: { ...state.changanCampaign, lastResult: null },
+    })),
+  advanceChanganTurn: () =>
+    set((state) => {
+      const date = nextMonth(state)
+      const year = 'year' in date ? date.year : state.year
+      const upkeep = getChanganMonthlyUpkeep(
+        state.changanCampaign.phase,
+        state.changanCampaign.food,
+        state.changanCampaign.flags,
+      )
+      const stats = { ...state.stats }
+      for (const [key, delta] of Object.entries(upkeep.stats)) {
+        const statKey = key as keyof typeof stats
+        stats[statKey] = clampStat(statKey, stats[statKey] + delta)
+      }
+      const died = stats.health <= 0
+      const factionRelations = { ...state.changanCampaign.factionRelations }
+      for (const [key, delta] of Object.entries(upkeep.factions) as Array<
+        [ChanganFactionKey, number]
+      >) {
+        factionRelations[key] = Math.min(
+          100,
+          Math.max(-100, factionRelations[key] + delta),
+        )
+      }
+      return {
+        ...date,
+        stats,
+        changanCampaign: {
+          ...state.changanCampaign,
+          phase: died
+            ? 'ended'
+            : advanceChanganPhase(
+                state.changanCampaign.phase,
+                state.changanCampaign.flags,
+                year,
+                date.month,
+              ),
+          food: Math.max(0, state.changanCampaign.food + upkeep.food),
+          influence: Math.max(
+            0,
+            state.changanCampaign.influence + upkeep.influence,
+          ),
+          factionRelations,
+          endingId: died ? 'died_in_chaos' : state.changanCampaign.endingId,
+          lastResult: null,
+        },
+      }
+    }),
   chooseHistoricalPath: (scene, choice) =>
     set((state) => {
       const effects = choice.outcome.effects
@@ -230,6 +419,10 @@ export const useGameStore = create<GameStore>((set) => ({
       cardRedrawCount: 0,
       keptLifeCard: null,
       recentLifeCardIds: [],
+      changanCampaign: createInitialChanganCampaign(
+        character.originId,
+        character.environmentId,
+      ),
       ...buildHistoricalOriginProfile(character),
       historySceneIndex: 0,
       worldOrder: 'UNDECIDED',
@@ -324,6 +517,64 @@ function applyOutcomeEffects(state: GameSave, outcome: ResolvedMonthlyOutcome) {
   }
 }
 
+function applyChanganResolution(
+  state: GameSave,
+  resolution: ChanganResolution,
+) {
+  const stats = { ...state.stats }
+  for (const [key, delta] of Object.entries(resolution.effects.stats ?? {})) {
+    const statKey = key as keyof typeof stats
+    stats[statKey] = clampStat(statKey, stats[statKey] + delta)
+  }
+
+  const factionRelations = { ...state.changanCampaign.factionRelations }
+  for (const [key, delta] of Object.entries(
+    resolution.effects.factions ?? {},
+  ) as Array<[ChanganFactionKey, number]>) {
+    factionRelations[key] = Math.min(
+      100,
+      Math.max(-100, factionRelations[key] + delta),
+    )
+  }
+
+  return {
+    stats,
+    changanCampaign: {
+      ...state.changanCampaign,
+      phase: resolution.effects.phase ?? state.changanCampaign.phase,
+      factionRelations,
+      influence: Math.max(
+        0,
+        state.changanCampaign.influence + (resolution.effects.influence ?? 0),
+      ),
+      food: Math.max(
+        0,
+        state.changanCampaign.food + (resolution.effects.food ?? 0),
+      ),
+      escortMerit: Math.max(
+        0,
+        state.changanCampaign.escortMerit +
+          (resolution.effects.escortMerit ?? 0),
+      ),
+      flags: unique([
+        ...state.changanCampaign.flags,
+        ...(resolution.effects.flagsAdd ?? []),
+      ]),
+      encounteredNpcIds: unique([
+        ...(state.changanCampaign.encounteredNpcIds ?? []),
+        ...(resolution.effects.npcsAdd ?? []),
+      ]),
+      endingId: resolution.effects.endingId ?? state.changanCampaign.endingId,
+      lastResult: {
+        kind: resolution.kind,
+        title: resolution.title,
+        narrative: resolution.narrative,
+        changes: resolution.changes,
+      },
+    },
+  }
+}
+
 function clampStat(key: keyof GameSave['stats'], value: number) {
   if (key === 'health') return Math.min(200, Math.max(0, value))
   if (key === 'gold') return Math.max(0, value)
@@ -368,6 +619,7 @@ function applyYellowTurbanEffects(
 
 function buildHistoricalOriginProfile(character: GeneratedCharacter) {
   const cityNames: Record<GeneratedCharacter['cityId'], string> = {
+    changan: '장안',
     luoyang: '낙양',
     julu: '거록',
     yingchuan: '영천',

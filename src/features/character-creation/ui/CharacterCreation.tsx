@@ -5,10 +5,12 @@ import {
   defaultGenerationConfig,
   generateCharacter,
   genderLabels,
+  scenarios,
   type CityId,
   type GeneratedCharacter,
   type Gender,
   type GenerationConfig,
+  type ScenarioId,
 } from '../model/character-generation'
 import './character-creation.css'
 
@@ -42,6 +44,21 @@ export function CharacterCreation({
     setGenerated(null)
     setRollCount(0)
   }
+
+  const selectScenario = (scenarioId: ScenarioId) => {
+    setDraft((current) => ({
+      ...current,
+      scenarioId,
+      cityId: scenarioId === 'changan_emperor' ? 'changan' : null,
+    }))
+    setGenerated(null)
+    setRollCount(0)
+  }
+
+  const availableCities =
+    draft.scenarioId === 'changan_emperor'
+      ? cities.filter((city) => city.id === 'changan')
+      : cities.filter((city) => city.id !== 'changan')
 
   const canGenerate =
     draft.name.trim().length > 0 &&
@@ -85,11 +102,45 @@ export function CharacterCreation({
 
           <ChoiceSection
             number="02"
+            title="시나리오"
+            description="역사는 무대만 정해줘. 수십 달 동안 쌓은 힘이 임계 사건에서 정사를 꺾을 자격이 돼."
+          >
+            <div className="scenario-grid">
+              {scenarios.map((scenario) => (
+                <button
+                  key={scenario.id}
+                  type="button"
+                  className="scenario-card"
+                  data-selected={draft.scenarioId === scenario.id || undefined}
+                  aria-pressed={draft.scenarioId === scenario.id}
+                  onClick={() => selectScenario(scenario.id)}
+                >
+                  <span className="scenario-card__year">{scenario.year}</span>
+                  <span className="scenario-card__content">
+                    <strong>{scenario.name}</strong>
+                    <b>{scenario.subtitle}</b>
+                    <small>{scenario.description}</small>
+                  </span>
+                  <span className="scenario-card__age">
+                    시작 {scenario.age}세
+                    {scenario.id === 'changan_emperor' && ' · NEW 장기 캠페인'}
+                  </span>
+                </button>
+              ))}
+            </div>
+          </ChoiceSection>
+
+          <ChoiceSection
+            number="03"
             title="시작 도시"
-            description="첫 데모는 183년 겨울부터 시작해. 같은 역사도 머문 곳과 출신에 따라 다른 문이 열려."
+            description={
+              draft.scenarioId === 'changan_emperor'
+                ? '이 시나리오는 황제와 함께 장안에서 시작해. 출신에 따라 궁정·군부·재야 사다리가 정해져.'
+                : '같은 역사도 머문 곳과 출신에 따라 다른 문이 열려.'
+            }
           >
             <div className="city-grid">
-              {cities.map((city) => (
+              {availableCities.map((city) => (
                 <button
                   key={city.id}
                   type="button"
@@ -296,6 +347,7 @@ function FateRecord({
 
 function GeneratedResult({ character }: { character: GeneratedCharacter }) {
   const city = cities.find((item) => item.id === character.cityId)!
+  const scenario = scenarios.find((item) => item.id === character.scenarioId)!
 
   return (
     <div className="generated-result">
@@ -306,7 +358,9 @@ function GeneratedResult({ character }: { character: GeneratedCharacter }) {
         <div>
           <small>{genderLabels[character.gender]} · 후한 말의 무명인</small>
           <strong>{character.name}</strong>
-          <span>183년 겨울 · {city.name}</span>
+          <span>
+            {scenario.year}년 1월 · {city.name}
+          </span>
         </div>
       </div>
 
@@ -336,8 +390,9 @@ function GeneratedResult({ character }: { character: GeneratedCharacter }) {
       <div className="historical-entry-note">
         <span aria-hidden="true">史</span>
         <p>
-          출신은 수치를 높이지 않아. 첫 역사 장에서 다른 사람은 볼 수 없는
-          선택과 인연을 열어 줄 거야.
+          {character.scenarioId === 'changan_emperor'
+            ? '출신과 성장 환경이 말단 낭관·서량군 병사·저잣거리 상인 중 하나의 사다리를 열어. 시작부터 성주인 사람은 없어.'
+            : '출신은 첫 역사 장에서 다른 사람은 볼 수 없는 선택과 인연을 열어 줄 거야.'}
         </p>
       </div>
 

@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { CharacterCreation } from '@/features/character-creation/ui/CharacterCreation'
+import { ChanganCampaign } from '@/features/changan-campaign/ui/ChanganCampaign'
 import { useGameStore } from '@/features/game/model/game-store'
 import { HistoricalChronicle } from '@/features/historical-chronicle/ui/HistoricalChronicle'
 import './app.css'
@@ -7,6 +8,7 @@ import './app.css'
 export function App() {
   const [screen, setScreen] = useState<'title' | 'creation' | 'game'>('title')
   const startNewGame = useGameStore((state) => state.startNewGame)
+  const scenarioId = useGameStore((state) => state.scenarioId)
 
   if (screen === 'title') {
     return <TitleScreen onNewGame={() => setScreen('creation')} />
@@ -24,7 +26,11 @@ export function App() {
     )
   }
 
-  return <HistoricalChronicle />
+  return scenarioId === 'changan_emperor' ? (
+    <ChanganCampaign />
+  ) : (
+    <HistoricalChronicle />
+  )
 }
 
 type TitleScreenProps = {

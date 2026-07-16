@@ -79,6 +79,7 @@ describe('character generation', () => {
         monthsUntilCrisis,
       })),
     ).toEqual([
+      { year: 190, age: 18, monthsUntilCrisis: 26 },
       { year: 181, age: 12, monthsUntilCrisis: 36 },
       { year: 183, age: 14, monthsUntilCrisis: 2 },
       { year: 184, age: 15, monthsUntilCrisis: 0 },

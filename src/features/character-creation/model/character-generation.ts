@@ -12,13 +12,17 @@ import {
 
 export type Gender = 'female' | 'male'
 export type ScenarioId =
-  'yellow_turban_long' | 'yellow_turban_eve' | 'yellow_turban_now'
-export type CityId = 'luoyang' | 'julu' | 'yingchuan' | 'wancheng' | 'chengdu'
+  | 'changan_emperor'
+  | 'yellow_turban_long'
+  | 'yellow_turban_eve'
+  | 'yellow_turban_now'
+export type CityId =
+  'changan' | 'luoyang' | 'julu' | 'yingchuan' | 'wancheng' | 'chengdu'
 
 export type ScenarioDefinition = {
   id: ScenarioId
-  year: 181 | 183 | 184
-  age: 12 | 14 | 15
+  year: 181 | 183 | 184 | 190
+  age: 12 | 14 | 15 | 18
   name: string
   subtitle: string
   description: string
@@ -80,6 +84,35 @@ export const genderLabels: Record<Gender, string> = {
 
 export const scenarios: ScenarioDefinition[] = [
   {
+    id: 'changan_emperor',
+    year: 190,
+    age: 18,
+    name: '황제의 도시',
+    subtitle: '장안 190–196 · 약 80개월 캠페인',
+    description:
+      '동탁의 공포 정치에서 시작해 이각·곽사의 내전과 헌제의 탈출을 견딘다. 조조보다 먼저 황제를 손에 넣을 자격을 만들어라.',
+    monthsUntilCrisis: 26,
+    weights: {
+      origin: {
+        fallen_noble: 4,
+        frontier_warrior: 4,
+        merchant_child: 4,
+        mountain_farmer: 1,
+        wandering_refugee: 1,
+      },
+      environment: {
+        school_and_books: 3,
+        military_drums: 3,
+        market_alleys: 3,
+      },
+      talent: {
+        commanding_instinct: 3,
+        reading_people: 3,
+        merchant_sense: 2,
+      },
+    },
+  },
+  {
     id: 'yellow_turban_long',
     year: 181,
     age: 12,
@@ -130,6 +163,25 @@ export const scenarios: ScenarioDefinition[] = [
 ]
 
 export const cities: CityDefinition[] = [
+  {
+    id: 'changan',
+    name: '장안',
+    province: '사례 · 임시 황도',
+    symbol: '帝',
+    description:
+      '동탁이 헌제를 끼고 옮겨 온 황제의 도시. 궁정과 서량군, 굶주린 백성이 한 성벽 안에서 충돌한다.',
+    features: ['헌제·충신파 접근', '서량군 군부', '암시장과 장안 민심'],
+    crisis: '192년 봄, 왕윤의 밀모가 동탁의 목숨과 장안의 미래를 가른다.',
+    weights: {
+      origin: { fallen_noble: 3, frontier_warrior: 3, merchant_child: 3 },
+      environment: {
+        school_and_books: 2,
+        military_drums: 2,
+        market_alleys: 2,
+      },
+      talent: { commanding_instinct: 2, reading_people: 2, merchant_sense: 2 },
+    },
+  },
   {
     id: 'luoyang',
     name: '낙양',
@@ -282,11 +334,13 @@ export function generateCharacter(
       environment,
     ),
     omen:
-      scenario.monthsUntilCrisis === 0
-        ? city.crisis
-        : scenario.id === 'yellow_turban_eve'
-          ? `겨울이 지나면, ${city.crisis}`
-          : `${scenario.monthsUntilCrisis}개월 뒤, ${city.crisis}`,
+      scenario.id === 'changan_emperor'
+        ? `${scenario.monthsUntilCrisis}개월 뒤, ${city.crisis}`
+        : scenario.monthsUntilCrisis === 0
+          ? city.crisis
+          : scenario.id === 'yellow_turban_eve'
+            ? `겨울이 지나면, ${city.crisis}`
+            : `${scenario.monthsUntilCrisis}개월 뒤, ${city.crisis}`,
   }
 }
 
@@ -407,8 +461,8 @@ function createRandom(seed: number) {
 export const defaultGenerationConfig: GenerationConfig = {
   name: '',
   gender: 'female',
-  scenarioId: 'yellow_turban_eve',
-  cityId: 'luoyang',
+  scenarioId: 'changan_emperor',
+  cityId: 'changan',
 }
 
 export const generationBaseStats = baseStats
